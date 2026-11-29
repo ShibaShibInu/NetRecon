@@ -104,6 +104,22 @@ class TestMain(unittest.TestCase):
         self.assertEqual(r.code, 1)
         self.assertIn(NO_ADDRESS_MSG, r.out)
         r.display.assert_not_called()
+    
+    def test_ipv6_only_missing_reports_ipv6(self):
+        r = run_main(ipv4=V4, ipv6=None, argv=["netrecon", "--ipv6"])
+
+        self.assertEqual(r.code, 1)
+        self.assertEqual(r.out.strip(), "No public IPv6 address detected.")
+        r.v6.assert_called_once_with()
+        r.v4.assert_not_called()
+
+    def test_ipv4_only_missing_reports_ipv4(self):
+        r = run_main(ipv4=None, ipv6=V6, argv=["netrecon", "--ipv4"])
+
+        self.assertEqual(r.code, 1)
+        self.assertEqual(r.out.strip(), "No public IPv4 address detected.")
+        r.v4.assert_called_once_with()
+        r.v6.assert_not_called()
 
     def test_metadata_failed_adds_note(self):
         r = run_main(meta=ALL_NA)
