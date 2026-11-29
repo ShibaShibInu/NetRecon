@@ -9,7 +9,7 @@ import sys
 from detection import get_public_ipv4, get_public_ipv6
 from metadata import NOT_AVAILABLE, get_metadata
 from display import display
-from export import build_json
+from export import build_json, build_text
 from validation import validate_ip
 
 def pick_status(ipv4, ipv6, meta, no_metadata=False):
@@ -29,29 +29,26 @@ def pick_status(ipv4, ipv6, meta, no_metadata=False):
     return status
 
 def show_result(ipv4, ipv6, meta, status, args, options):
-    """Print the result as JSON (--json) or as the normal report.
-
-    With -o, the result is saved to a file instead of printed.
-    Returns 0 if it worked, 2 if the file could not be written.
-    """
-    # With -o, catch what would be printed so it can go into the file
-    buffer = io.StringIO()
-    capture = contextlib.redirect_stdout(buffer) if args.output else contextlib.nullcontext()
-    with capture:
-        if args.json:
-            print(build_json(ipv4, ipv6, meta, status))
-        else:
-            display(ipv4, ipv6, meta, status, **options)
+    """Print the result or save it to a file."""
+    if args.json:
+        result = build_json(ipv4, ipv6, meta, status)
+    elif args.output:
+        result = build_text(ipv4, ipv6, meta, status, **options)
+    else:
+        display(ipv4, ipv6, meta, status, **options)
+        return 0
 
     if not args.output:
+        print(result)
         return 0
 
     try:
         with open(args.output, "w", encoding="utf-8") as file:
-            file.write(buffer.getvalue())
+            file.write(result + "\n")
     except OSError as error:
         print(f"Could not save to '{args.output}': {error}", file=sys.stderr)
         return 2
+
     print(f"Saved to {args.output}")
     return 0
 
