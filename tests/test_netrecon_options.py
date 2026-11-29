@@ -94,7 +94,7 @@ class TestIpv4Option(unittest.TestCase):
     def test_no_ipv4_found_exits_1(self):
         r = run_main(["--ipv4"], ipv4=None, meta=ALL_NA)
         self.assertEqual(r.code, 1)
-        self.assertIn(NO_ADDRESS_MSG, r.out)
+        self.assertEqual(r.out.strip(), "No public IPv4 address detected.")
         r.display.assert_not_called()
 
     def test_failed_details_add_a_note(self):
@@ -122,7 +122,7 @@ class TestIpv6Option(unittest.TestCase):
         # A network without IPv6 is normal, but with --ipv6 there is nothing to show.
         r = run_main(["--ipv6"], ipv6=None, meta=ALL_NA)
         self.assertEqual(r.code, 1)
-        self.assertIn(NO_ADDRESS_MSG, r.out)
+        self.assertEqual(r.out.strip(), "No public IPv6 address detected.")
         r.display.assert_not_called()
 
 
