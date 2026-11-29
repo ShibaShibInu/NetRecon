@@ -129,7 +129,12 @@ def main():
 
     # If nothing is found, no display
     if not ipv4 and not ipv6:
-        print("No public IP address detected. Check your internet connection.")
+        if args.ipv6:
+            print("No public IPv6 address detected.")
+        elif args.ipv4:
+            print("No public IPv4 address detected.")
+        else:
+            print("No public IP address detected. Check your internet connection.")
         return 1
 
     # Step 2: look up details (skipped for --no-metadata)
