@@ -37,3 +37,27 @@ def build_json(ipv4, ipv6, meta, status):
         report[key] = _clean(meta.get(key))
     report["status"] = _clean(status)
     return json.dumps(report, indent=2, ensure_ascii=False)
+
+
+def build_text(ipv4, ipv6, meta, status,
+               show_ipv4=True, show_ipv6=True, show_meta=True):
+    """Build a plain-text report with one key and value per line."""
+    meta = meta or {}
+    rows = []
+
+    if show_ipv4:
+        rows.append(("Public IPv4", ipv4))
+    if show_ipv6:
+        rows.append(("Public IPv6", ipv6))
+    if show_meta:
+        rows.extend([
+            ("Network / Org", meta.get("org")),
+            ("ASN", meta.get("asn")),
+            ("City", meta.get("city")),
+            ("Region", meta.get("region")),
+            ("Country", meta.get("country")),
+            ("Country Code", meta.get("country_code")),
+        ])
+
+    rows.append(("Status", status))
+    return "\n".join(f"{key} : {_clean(value)}" for key, value in rows)
